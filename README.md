@@ -1,62 +1,53 @@
 # Shelfwise
 
-A small library database in SQLite: books, members and loans.
+A small library database in SQLite, with a librarian's analytics report.
+
+- [Report: 10 questions and insights](REPORT.md)
+- Tables: `authors`, `books`, `book_authors`, `members`, `loans`, `fines`
+
+![ER diagram](er_diagram.png)
+
+## Build the database
+
+You need either Python 3 or DB Browser for SQLite.
+
+**With Python:**
+
+```
+git clone https://github.com/ganeshlatpate/shelfwise.git
+cd shelfwise
+python build.py
+```
+
+**With DB Browser:** open a new database, run these files in order, then click **Write Changes**:
+`schema.sql`, `seed.sql`, `seed_more.sql`, `views.sql`, `indexes.sql`, `fines.sql`.
+
+Then run the queries in `report.sql` one at a time.
+
+## Optional dashboard
+
+```
+pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `schema.sql` | Creates the five tables |
-| `seed.sql` | Adds 23 books, 24 authors, 12 members and 29 loans |
-| `queries_week1.sql` | 8 practice queries and 1 stretch query |
-| `queries_week2.sql` | JOIN and GROUP BY queries |
-| `fk_test.sql` | A bad insert that should be rejected |
-| `shelfwise.db` | The ready-built database |
+| `schema.sql`, `seed.sql`, `seed_more.sql` | Tables and sample data (250 loans) |
+| `views.sql`, `indexes.sql`, `fines.sql` | Views, index and fines |
+| `report.sql`, `REPORT.md` | Librarian questions and answers |
+| `queries_week1.sql` to `queries_week3.sql` | Practice queries. Row counts noted in weeks 1 and 2 apply before `seed_more.sql` |
+| `fk_test.sql`, `query_plan.sql` | Foreign key test and query plan demo |
+| `generate_loans.py`, `make_report.py` | Regenerate the extra loans and the report |
 
-## Run it
+## Design notes
 
-In DB Browser for SQLite:
-
-1. Create or open `shelfwise.db`.
-2. In **Execute SQL**, run `schema.sql`, then `seed.sql`.
-3. Click **Write Changes**.
-4. Check the rows in **Browse Data**.
-5. Run the queries one at a time.
-
-## Tables
-
-- `authors`: one row per author (`author_id`)
-- `books`: one row per physical book, linked to its main author
-- `book_authors`: links books to all their authors
-- `members`: one row per person (`member_id`)
-- `loans`: one row per borrowing (`loan_id`), linked to a book and a member
-
-## Design choices
-
-- Every table has an `INTEGER PRIMARY KEY`, so each row can be identified even if two names or titles match.
-- Dates are text in `YYYY-MM-DD` format, so they sort correctly.
-- A `NULL` in `returned_on` means the book is still out.
-- Each book has a single `genre`, which keeps the table simple.
-
-## Week 2: normalisation
-
-**Before:** `books` stored the author's name as text, so "Andy Weir" was typed twice. A spelling mistake in one row would make him look like two people.
-
-**After:** each name is stored once in `authors`, and `books` refers to it with `author_id`.
-
-`book_authors` supports co-written books such as Good Omens. `books.author_id` marks the main author, so that one link appears in both places and the two must be kept in step.
-
-Foreign keys only work after `PRAGMA foreign_keys = ON;`.
-
-Members and loans are fictional.
-
-## Week 3: subqueries, views and indexes
-
-Run in this order: `schema.sql`, `seed.sql`, `seed_more.sql`, `views.sql`, then `queries_week3.sql` and `query_plan.sql`.
-
-- `seed_more.sql` (made by `generate_loans.py`) brings the total to 250 loans. The row counts noted in the Week 1 and 2 queries apply before running it.
-- **Views:** `overdue_loans` and `member_activity`.
-- **Subquery or CTE?** The CTE version (C1) is easier to read, because it names the loan counts first and then compares them with the average.
+- Author names are stored once in `authors`. `books.author_id` is the main author, and `book_authors` lists all authors, so the two must be kept in step.
+- Fines are Rs 5 per late day, saved as a snapshot on 2026-12-28.
+- The `overdue_loans` view uses today's date, so its results change over time.
+- Members and loans are fictional.
 
 ### Query plan for `SELECT * FROM loans WHERE member_id = 3`
 

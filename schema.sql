@@ -1,9 +1,10 @@
--- Shelfwise: a small library database (Week 2)
+-- Shelfwise: a small library database (final schema)
 -- Safe to re-run: existing tables are dropped first.
 
 PRAGMA foreign_keys = ON;
 
 -- Tables that point at other tables are dropped first
+DROP TABLE IF EXISTS fines;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS book_authors;
 DROP TABLE IF EXISTS books;
@@ -55,4 +56,14 @@ CREATE TABLE loans (
     CHECK (returned_on IS NULL OR returned_on >= loaned_on),
     FOREIGN KEY (book_id)   REFERENCES books (book_id),
     FOREIGN KEY (member_id) REFERENCES members (member_id)
+);
+
+-- At most one fine per late loan
+CREATE TABLE fines (
+    fine_id    INTEGER PRIMARY KEY,
+    loan_id    INTEGER NOT NULL UNIQUE,
+    days_late  INTEGER NOT NULL CHECK (days_late > 0),
+    amount_inr INTEGER NOT NULL CHECK (amount_inr > 0),
+    paid_on    TEXT,                     -- NULL means still owed
+    FOREIGN KEY (loan_id) REFERENCES loans (loan_id)
 );
