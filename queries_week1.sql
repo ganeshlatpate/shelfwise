@@ -1,9 +1,10 @@
--- Week 1 queries. Run one at a time in DB Browser's "Execute SQL" tab.
+-- Week 1 queries (updated for the authors table). Run one at a time in DB Browser's "Execute SQL" tab.
 
 -- Q1. Which books were published from 2000 onwards, newest first?
 -- Expect 5 rows, starting with Project Hail Mary.
-SELECT title, author, published_year
-FROM books
+SELECT b.title, a.author_name, b.published_year
+FROM books AS b
+JOIN authors AS a ON a.author_id = b.author_id
 WHERE published_year >= 2000
 ORDER BY published_year DESC, title;
 
@@ -16,8 +17,9 @@ LIMIT 5;
 
 -- Q3. Which book titles start with "The"?
 -- Expect 8 rows.
-SELECT title, author
-FROM books
+SELECT b.title, a.author_name
+FROM books AS b
+JOIN authors AS a ON a.author_id = b.author_id
 WHERE title LIKE 'The %'
 ORDER BY title;
 
@@ -59,7 +61,8 @@ LIMIT 5;
 
 -- Stretch goal: all Science Fiction books, sorted by publication year.
 -- Expect 5 rows, from Frankenstein to Project Hail Mary.
-SELECT title, author, published_year
-FROM books
+SELECT b.title, a.author_name, b.published_year
+FROM books AS b
+JOIN authors AS a ON a.author_id = b.author_id
 WHERE genre = 'Science Fiction'
 ORDER BY published_year;
